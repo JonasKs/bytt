@@ -1,159 +1,140 @@
 # bytt
 
-Keep several Claude Code accounts on one Mac and swap between them from the menu bar,
-by hand or automatically before the one you're on hits its usage limit.
+Switch between Claude Code accounts from the macOS menu bar. Check usage and
+reset times for each account, or let bytt switch before you hit a limit.
+Running Claude Code sessions usually pick up the change within 30 seconds.
 
 Made for me, by agents. Feel free to use.
 
-- The menu bar shows the active account's usage, e.g. `20%`. Open it for every account's 5-hour and weekly usage; click one to switch. Running Claude Code sessions follow within
-  about 30 seconds; no restart, no `/login`.
-- Turn on Auto-Switch and bytt moves you to the account with the most room left when
-  the active one reaches 90%.
-- Logins stay in your macOS Keychain. bytt talks only to Anthropic.
+<p align="center">
+  <img src="docs/images/bytt-menu-clock.png" width="420" alt="bytt menu showing account usage, reset times and Auto-Switch set to 95%">
+</p>
 
-Apple Silicon Macs, macOS 14 or later.
+## Get started
 
-## Install
+On an Apple Silicon Mac running macOS 14 or later, install bytt with Homebrew.
 
 ```sh
 brew install --cask jonasks/tap/bytt
 ```
 
-Open bytt from Applications once. It lives in the menu bar, showing your usage, and opens
-at login from then on.
+1. Open **Bytt** from Applications. It runs in the menu bar and opens at login.
+2. Sign in to Claude Code. In the bytt menu, choose **Save the Current Login** or **Add Account…**.
+3. For each additional account, run `/login` in Claude Code, sign in and save the new login in bytt.
 
-## Add your accounts
+> [!IMPORTANT]
+> Use `/login` directly when adding another account. Running `/logout` first revokes
+> the login you just saved.
 
-Log in to Claude Code with your first account, then choose **Add Account…** in the
-menu. For each further account, run `/login` in Claude Code with it, then **Add
-Account…** again. Don't `/logout` first: that revokes the login bytt just saved.
+To switch, open an account's submenu and choose **Switch to This Account**.
+The checkmark shows which account is active.
 
-## The menu
+## Auto-Switch
 
-```
-20%  (with small orange arrows over the %)
-├─ Now: on anna@example.com · 5h 83%, switches at 90%
-├─ Next up: bob@example.com · 7d 9%
-├─ ✓ anna@example.com                 ▸  usage, reset times, switch, include, remove
-│      ━━━━━━━━━━   83%  5h     (orange: near the switch point)
-│      ━━━━━━━━━━   18%  7d
-├─   bob@example.com                  ▸
-│      ━━━━━━━━━━    9%  7d
-├─ Add Account…
-├─ Auto-Switch at 90%                  on/off
-├─ Auto-Switch Settings               ▸
-├─ Open at Login
-├─ Menu Bar                          ▸  usage, icon, hidden
-├─ Last check 20:13: …
-├─ Refresh
-└─ Quit bytt
-```
+Auto-Switch is off by default. Turn it on in the menu to check usage immediately
+and then every 10 minutes. When 5-hour or weekly usage reaches **90%**, bytt
+looks for the account with the most room left. The screenshot shows a custom
+threshold of 95%.
 
-🟢 is well below the switch point, 🟡 is getting close, 🔴 is at or past it. An
-account without a 5-hour figure has no 5-hour limit (Ultra).
+By default, bytt prefers accounts at or below 80% usage. If all accounts are
+above 80%, the next account must have at least 10 percentage points more
+quota left. That drops to 3 points when the active account runs out.
 
-## Switch automatically
+Use **Auto-Switch Settings** to set separate thresholds, include model-specific
+limits, or adjust timing and notifications. To keep an account for manual use,
+uncheck **Include in Auto-Switch** in its submenu.
 
-Turn on **Auto-Switch**. While bytt runs it checks usage every ten minutes. When the
-active account's 5-hour or weekly usage reaches the switch point, bytt moves to the
-account with the most room left, as long as that one is under 80%. When every account
-is near its limit it stays put, unless the active one has run out completely. After a
-switch it waits five minutes before switching again.
+## Menu bar
 
-**Auto-Switch Settings** has all of it:
+The percentage shows the active account's highest usage. The ring fills as you
+use your quota. Its marker shows how much of the current period has elapsed.
+Open the menu to see each limit. Green means you have room, orange means you're
+near the threshold, and red means you've reached it.
 
-| Setting | Default | |
-|---|---|---|
-| Switch when 5-hour usage hits | 90% | |
-| Switch when weekly usage hits | 90% | |
-| Switch on Fable usage too | off | Models with their own weekly limit |
-| Only switch to accounts under | 80% | So bytt doesn't hop to one about to run out too |
-| Wait between switches | 5 min | Unless the account runs out |
-| Check usage every | 10 min | |
-| Notification on switch | on | With a test button |
+Under **Menu Bar**, choose an icon, show the percentage only near a limit, or
+hide bytt entirely. Auto-Switch keeps running while hidden. Open Bytt from
+Spotlight or Applications to bring the icon back.
 
-An account's submenu can leave it out of automatic switching.
+## Terminal
 
-## Keep the menu bar tidy
-
-**Menu Bar** chooses what bytt shows up there: the active account's usage (the
-default), a small ⇆ icon that adds the usage only when the active account nears its
-switch point, or nothing.
-Hidden, bytt keeps running and switching; open Bytt from Spotlight or Applications to
-bring the icon back.
-
-## In a terminal
-
-`bytt` in a terminal opens the same thing as a full-screen view, driven by the arrow
-keys (or `hjkl`). For scripts:
+Run `bytt` for an interactive view. Navigate with the arrow keys or `hjkl`.
+For a one-time preview of what Auto-Switch would do, run `bytt auto --once --dry-run`.
 
 ```sh
-bytt list             # every account and its usage (also what `bytt` prints when piped)
-bytt list --json
-bytt switch           # switch to the account with the most room left
-bytt switch 2         # switch to account 2
-bytt switch anna@     # or by (part of) the email
-bytt add              # save the account Claude Code is logged in as
-bytt auto             # the automatic switcher, without the menu bar app
+bytt list             # Show accounts, usage and account numbers
+bytt list --json      # Print the same data as JSON
+bytt add              # Save the current Claude Code login
+bytt switch           # Pick the account with the most room left
+bytt switch 2         # Choose an account by number
+bytt switch anna@     # Match a unique part of an email address
+bytt disable 2        # Exclude account 2 from Auto-Switch
+bytt enable 2         # Include it again
+bytt auto             # Run Auto-Switch in the terminal
+bytt config           # Print the configuration file path
 ```
+
+If two accounts share an email address, use the number from `bytt list`.
 
 ## Configuration
 
-The settings live in `~/.bytt/config.toml`; the menu and the terminal view edit it,
-and you can too. bytt picks up changes within seconds:
+The menu and terminal share `~/.bytt/config.toml`. You can also edit it directly.
+
+<details>
+<summary>Default settings and available options</summary>
 
 ```toml
-auto = false             # switch automatically while the menu bar app runs
-threshold = 90           # switch when 5-hour usage hits this %
-# weekly_threshold = 95  # ...or weekly usage hits this % (default: threshold)
-models = []              # also switch on these models' own weekly usage, e.g. ["Fable"]
-margin = 10              # only switch to accounts at least this far below those %s
-interval = 600           # seconds between checks
-cooldown = 300           # seconds to wait between switches
-notify = true            # macOS notification on switch
-menubar = "usage"        # "usage", "icon" or "hidden"
-icon = "ring"            # "ring", "badge", "arrows", "circle", "cycle", "gauge" or "none"
+auto = false            # Enable Auto-Switch in the menu bar app
+threshold = 90          # 5-hour usage percentage
+# weekly_threshold = 95 # Uses threshold unless set separately
+models = []             # Optional weekly limits, e.g. ["Fable"]
+margin = 10             # Preferred gap below each threshold, in percentage points
+interval = 600          # Seconds between checks
+cooldown = 300          # Seconds between switches unless the account runs out
+notify = true           # Show a macOS notification on switch
+menubar = "usage"       # "usage", "icon" or "hidden"
+icon = "ring"           # "ring", "badge", "arrows", "circle", "cycle", "gauge" or "none"
 ```
 
-## When a login dies
+</details>
 
-An account whose saved login can no longer be renewed shows `needs a new login` and is
-never switched to. Log in with it in Claude Code and choose **Add Account…** again.
+## Saved logins
 
-## How it works
+bytt uses Claude Code's default profile. Custom `CLAUDE_CONFIG_DIR` profiles
+aren't supported. Logins live in macOS Keychain under the service `bytt`.
+Account details, cached usage and settings live in `~/.bytt`. bytt connects
+only to Anthropic to verify accounts, check usage and renew logins.
 
-Claude Code keeps its login in the Keychain item `Claude Code-credentials`, and who
-that login belongs to in the `oauthAccount` section of `~/.claude.json`. bytt keeps a
-copy of each account's login under the Keychain service `bytt`, and on a switch writes
-the target's into both places. It holds Claude Code's own lock files while it does, so
-a switch never collides with Claude Code renewing its token.
+When you switch, bytt saves the current login and updates Claude Code's Keychain
+entry and the `oauthAccount` section of `~/.claude.json`. If bytt can't verify
+the current login, it stops before overwriting it. Save it with `bytt add`.
+Use `bytt switch --force` only if you're willing to discard the unsaved login.
 
-Before it overwrites the current login, bytt saves it to its account. If the login
-can't be confirmed as that account's (you ran `/login` with an account bytt doesn't
-know), it asks before discarding it; `bytt switch --force` doesn't ask.
-
-bytt never renews the login Claude Code is using; Claude Code does that itself, and
-bytt picks the result up. Saved logins of the other accounts are renewed when they
-expire, and the new token is stored before it is used.
+Claude Code renews the active login. bytt renews saved logins for the other
+accounts. If an account shows **needs a new login**, sign in with `/login`
+in Claude Code and run `bytt add` again.
 
 ## Build from source
 
-Requires Rust and [just](https://just.systems).
+Install Rust and [just](https://just.systems). For the full checks, you'll also
+need `cargo-deny`. Run these commands from the repository root.
 
 ```sh
-just install     # build Bytt.app, copy it to /Applications and open it
-just run list    # run the CLI from source
-just check       # what CI runs
+just run list    # Run the CLI from source
+just install     # Build Bytt.app, copy it to /Applications and open it
+just check       # Run formatting checks, Clippy, tests and cargo-deny
 ```
 
 ## Uninstall
 
+To delete saved logins, choose **Remove…** for each account in bytt before
+uninstalling. This leaves the active Claude Code session signed in.
+
 ```sh
 brew uninstall --cask bytt
-rm -rf ~/.bytt
-security delete-generic-password -s bytt   # once per saved account
 ```
+
+To also remove local settings and cached account data, move `~/.bytt` to the Trash.
 
 ## License
 
-MIT
+[MIT](LICENSE)
